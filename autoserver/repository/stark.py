@@ -4,7 +4,7 @@ from repository import models
 from django.shortcuts import HttpResponse, render
 from django.utils.safestring import mark_safe
 
-from django.conf.urls import url
+from django.urls import re_path
 
 
 class BusinessUnitConfig(StarkConfig):
@@ -26,10 +26,10 @@ class BusinessUnitConfig(StarkConfig):
 
     def get_urls(self):
         urlpatterns = [
-            url(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
-            url(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
-            url(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
-            # url(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
+            re_path(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
+            re_path(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
+            re_path(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
+            # re_path(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
         ]
 
         extra = self.extra_url()
@@ -119,8 +119,8 @@ class ServerConfig(StarkConfig):
     def extra_url(self):
         urlpatterns = [
 
-            url(r'^server_detail/(\d+)/$', self.server_detail, name='server_detail'),
-            url(r'^server_record/(\d+)/$', self.server_record, name='server_record'),
+            re_path(r'^server_detail/(\d+)/$', self.server_detail, name='server_detail'),
+            re_path(r'^server_record/(\d+)/$', self.server_record, name='server_record'),
         ]
 
         return urlpatterns

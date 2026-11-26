@@ -1,8 +1,8 @@
-from django.conf.urls import url
+from django.urls import re_path
 from api import views
 
 
 urlpatterns = [
-    url(r'^asset/',views.Asset.as_view() ),
-    # url(r'^test/',views.Test.as_view() ),
+    re_path(r'^asset/',views.Asset.as_view() ),
+    # re_path(r'^test/',views.Test.as_view() ),
 ]

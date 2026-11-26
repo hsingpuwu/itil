@@ -1,0 +1,4 @@
+# 客户端(采集器)依赖：Python 3.14
+requests>=2.32
+# 仅 ssh 模式(ENGINE = 'ssh')需要
+paramiko>=4.0

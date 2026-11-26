@@ -73,7 +73,7 @@ class Disk(BasePlugin):
                 name = self.mega_patter_match(key)
                 if name:
                     if key == 'Raw Size':
-                        raw_size = re.search('(\d+\.\d+)', value.strip())
+                        raw_size = re.search(r'(\d+\.\d+)', value.strip())
                         if raw_size:
                             temp_dict[name] = raw_size.group()
                         else:

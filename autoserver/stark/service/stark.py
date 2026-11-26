@@ -2,7 +2,8 @@ import functools
 import time
 import copy
 from types import FunctionType
-from django.conf.urls import url
+import django
+from django.urls import re_path
 from django.utils.safestring import mark_safe
 from django.shortcuts import HttpResponse, render, redirect
 from django.urls import reverse
@@ -126,7 +127,7 @@ class Option(object):
 
     def get_queryset(self, _field, model_class, config):
         if isinstance(_field, ForeignKey) or isinstance(_field, ManyToManyField):
-            row = Row(_field.rel.model.objects.filter(**self.condition), self, config.request.GET)
+            row = Row(_field.remote_field.model.objects.filter(**self.condition), self, config.request.GET)
         else:
             if self.is_choice:
                 row = Row(_field.choices, self, config.request.GET)
@@ -507,10 +508,10 @@ class StarkConfig(object):
 
     def get_urls(self):
         urlpatterns = [
-            url(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
-            url(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
-            url(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
-            url(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
+            re_path(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
+            re_path(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
+            re_path(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
+            re_path(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
         ]
 
         extra = self.extra_url()
@@ -674,19 +675,19 @@ class AdminSite(object):
             }
             groups.setdefault(app_label, []).append(entry)
 
-        return render(request, 'stark/index.html', {'groups': groups})
+        return render(request, 'stark/index.html', {'groups': groups, 'django_version': django.get_version()})
 
     def get_urls(self):
 
-        urlpatterns = [url(r'^$', self.index, name='index')]
+        urlpatterns = [re_path(r'^$', self.index, name='index')]
         for item in self._registry:
             app_label = item.model._meta.app_label
             model_name = item.model._meta.model_name
 
             if item.prev:
-                temp = url(r'^%s/%s/%s/' % (app_label, model_name, item.prev), (item.config.urls, None, None))
+                temp = re_path(r'^%s/%s/%s/' % (app_label, model_name, item.prev), (item.config.urls, None, None))
             else:
-                temp = url(r'^%s/%s/' % (app_label, model_name,), (item.config.urls, None, None))
+                temp = re_path(r'^%s/%s/' % (app_label, model_name,), (item.config.urls, None, None))
             urlpatterns.append(temp)
         return urlpatterns
 

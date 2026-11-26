@@ -11,7 +11,7 @@ stark组件的使用文档：
 
     urlpatterns = [
         ...
-        url(r'^stark/', site.urls),
+        re_path(r'^stark/', site.urls),
         ...
     ]
 3. 在已注册的APP下创建stark.py  比如itil项目的repository目录
@@ -154,7 +154,7 @@ stark组件的使用文档：
 
         def extra_url(self):
             urlpatterns = [
-                url(r'^record/(\d+)/$', self.server_record, name='server_record'),
+                re_path(r'^record/(\d+)/$', self.server_record, name='server_record'),
             ]
 
             return urlpatterns
@@ -189,10 +189,10 @@ stark组件的使用文档：
 
         def get_urls(self):
             urlpatterns = [
-                url(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
-                url(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
-                url(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
-                # url(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
+                re_path(r'^list/$', self.wrapper(self.changelist_view), name=self.get_list_url_name),
+                re_path(r'^add/$', self.wrapper(self.add_view), name=self.get_add_url_name),
+                re_path(r'^(?P<pk>\d+)/change/', self.wrapper(self.change_view), name=self.get_change_url_name),
+                # re_path(r'^(?P<pk>\d+)/del/', self.wrapper(self.delete_view), name=self.get_del_url_name),
             ]
 
             extra = self.extra_url()

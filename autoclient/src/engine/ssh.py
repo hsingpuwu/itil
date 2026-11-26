@@ -8,7 +8,9 @@ class SshHandler(SshAndSaltHandler):
     def cmd(self, command, hostname=None):
         import paramiko
 
-        private_key = paramiko.RSAKey.from_private_key_file(r'E:\globalconf\keyssh\newrootggzc\id_rsa')
+        # 只有密钥登录才需要（和下面注释掉的 pkey=private_key 那一行配套）。现在用的是密码登录，
+        # 而这是个 Windows 路径，在 Linux 上文件不存在，留着会让每条命令都抛 FileNotFoundError。
+        # private_key = paramiko.RSAKey.from_private_key_file(r'E:\globalconf\keyssh\newrootggzc\id_rsa')
 
         # 创建SSH对象
         ssh = paramiko.SSHClient()

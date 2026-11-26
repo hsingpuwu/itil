@@ -8,6 +8,68 @@ repository 数据模型层，
 
 stark 后台组件 
 
+## 运行环境（main 分支）
+
+- Python 3.14（Ubuntu 26.04 自带的 python3 就是 3.14）
+- 服务端 autoserver：Django 6.1 + djangorestframework 3.18，见 autoserver/requirements.txt
+- 客户端 autoclient：requests（ssh 模式另需 paramiko），见 autoclient/requirements.txt
+- 原来的 Django 1.11 版本保留在 master 分支
+
+### 在 Ubuntu 26.04 上运行
+
+系统自带的 python3 不允许直接 pip install（PEP 668），apt 里的 Django 也只有 5.2，所以用 venv 装：
+
+```bash
+sudo apt update
+sudo apt install -y python3-venv
+```
+
+服务端（CMDB）：
+
+```bash
+cd autoserver
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver 0.0.0.0:8000
+```
+
+客户端（采集器）：
+
+```bash
+cd autoclient
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+# 按实际环境修改 conf/settings.py 里的 ENGINE、POST_ASSET_URL、SSH_* 等
+.venv/bin/python bin/client.py
+```
+
+### 以后升级到 Django 6.2
+
+1. 把 autoserver/requirements.txt 里的 `Django>=6.1,<6.2` 改成 `Django>=6.2,<6.3`，重新执行 `.venv/bin/pip install -r requirements.txt`
+2. 把弃用告警当成错误跑一遍，没有报错就说明没用到将被移除的写法：
+
+```bash
+.venv/bin/python -W error::DeprecationWarning -W error::PendingDeprecationWarning manage.py check
+.venv/bin/python -W error::DeprecationWarning -W error::PendingDeprecationWarning manage.py runserver
+```
+
+#==================================================================
+
+2026--11--26
+
+main 分支：升级到 Python 3.14 + Django 6.1（相对 master 的改动）
+
+- url() 换成 re_path()：django.conf.urls.url 在 Django 4.0 被移除，写法和正则都不变
+- web/urls.py 增加 app_name：include(..., namespace='web') 从 Django 2.0 起要求被包含的模块声明 app_name
+- 模板 {% load staticfiles %} 换成 {% load static %}：Django 3.0 移除
+- stark 组件 field.rel 换成 field.remote_field：Django 2.0 移除
+- settings 去掉 USE_L10N（Django 5.0 移除），Y-m-d 日期格式改由 autoserver/formats/zh_Hans/formats.py 提供
+- settings 增加 DEFAULT_AUTO_FIELD = AutoField：Django 6.0 起默认是 BigAutoField，不固定的话 makemigrations 会要改所有表的主键
+- requirements.txt 改成 UTF-8 编码，去掉 pytz（Django 4.0 起用标准库 zoneinfo）
+- 客户端：disk.py 的正则改成原始字符串（Python 3.12 起 '\d' 会有 SyntaxWarning）；启动时自动创建 log 目录；新增 requirements.txt
+- 客户端 ssh 模式：注释掉 ssh.py 里没被用到的私钥加载（写死的 Windows 路径，在 Linux 上会让每条命令都报错、什么都采不到）
+
 #==================================================================
 
 2018--12--07
