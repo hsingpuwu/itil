@@ -12,7 +12,8 @@ class AgentHandler(BaseHandler):
     def cmd(self, command, hostname=None):
         import subprocess
 
-        ret = subprocess.getoutput(command)
+        # 插件里统一按 bytes 处理（.decode('utf-8')），ssh 模式 paramiko 返回的就是 bytes，这里保持一致
+        ret = subprocess.getoutput(command).encode('utf-8')
 
         return ret
 
@@ -51,9 +52,13 @@ class AgentHandler(BaseHandler):
             headers={'content-type': 'application/json'}
         )
 
+        res.raise_for_status()
         ret = res.json()
 
         if ret.get('status'):
             # 响应正常 写入主机名
             with open(settings.CERT_PATH, 'w', encoding='utf-8') as f:
                 f.write(ret['hostname'])
+        else:
+            # 被服务端拒绝（key 不对、超时、重复提交）时，以前什么提示都没有就正常退出了
+            raise SystemExit('上报被服务端拒绝：{}'.format(ret.get('msg')))

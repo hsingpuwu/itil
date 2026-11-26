@@ -50,13 +50,13 @@ class AuthView(APIView):
 
         if now - float(ctime) > 2:
             # 时间超时
-            ret['stauts'] = False
+            ret['status'] = False
             ret['msg'] = '来的有点晚了'
             return JsonResponse(ret)  #没有过dispatch 使用JsonResponse返回 
 
         if client_key in key_record:
             # 已经使用过验证
-            ret['stauts'] = False
+            ret['status'] = False
             ret['msg'] = 'key已经被使用了'
             return JsonResponse(ret)
 
@@ -79,7 +79,8 @@ class Asset(AuthView):
         ]
         # 浏览器访问渲染文档页；客户端请求（带 ?raw=1 或非 HTML Accept）返回 JSON
         if request.GET.get('raw') == '1' or 'text/html' not in request.META.get('HTTP_ACCEPT', ''):
-            return Response(host_list)
+            # 直接返回 JSON：DRF 的 Response 会按浏览器的 Accept 去选“可浏览 API”模板，这里没装会 500
+            return JsonResponse(host_list, safe=False)
         return render(request, 'api/asset_doc.html', {'host_list': host_list})
 
     def post(self, request):
@@ -95,6 +96,15 @@ class Asset(AuthView):
             'hostname': hostname
         }
         # print(info)
+
+        # 新增还是更新，以数据库里有没有这台主机为准。客户端是按本地标记判断的（ssh: /etc/itil/initfinish，
+        # agent: conf/cert），标记和数据库对不上时（重建了数据库、标记丢了、上次上报到一半失败……）
+        # 照客户端说的做只会一直报 500。上报到一半失败留下的半条数据，也靠这里在下一次上报时补齐
+        if action == 'update_host' and not models.Server.objects.filter(hostname=info.get('old_hostname')).exists():
+            info.pop('old_hostname', None)  # 老主机名在库里找不到，按新主机名处理
+            action = 'update'
+        if action in ('create', 'update'):
+            action = 'update' if models.Server.objects.filter(hostname=hostname).exists() else 'create'
 
         if action == 'create':
             # 新增资产信息
@@ -142,7 +152,7 @@ class Asset(AuthView):
             process_memory(info, server)
             process_nic(info, server)
 
-        return Response(result)
+        return JsonResponse(result)  # 和 get 一样直接返回 JSON，不经过 DRF 的可浏览 API
 
 
 KEY = 'alkdjwqm'
