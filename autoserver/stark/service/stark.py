@@ -675,7 +675,8 @@ class AdminSite(object):
             }
             groups.setdefault(app_label, []).append(entry)
 
-        return render(request, 'stark/index.html', {'groups': groups, 'django_version': django.get_version()})
+        return render(request, 'stark/index.html', {'groups': groups, 'model_count': len(self._registry),
+                                                    'django_version': django.get_version()})
 
     def get_urls(self):
 

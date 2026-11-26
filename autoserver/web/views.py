@@ -1,3 +1,5 @@
+import django
+import rest_framework
 from django.shortcuts import render, redirect
 from repository import models
 from web.form import ServerForm
@@ -5,7 +7,9 @@ from web.form import ServerForm
 
 # Create your views here.
 def index(request):
-    return render(request, 'index.html')
+    # 页脚的版本号取实际运行的版本，升级 Django 后不用再改模板
+    return render(request, 'index.html', {'django_version': django.get_version(),
+                                          'drf_version': rest_framework.VERSION})
 
 
 def server_list(request):

@@ -50,7 +50,7 @@
         <h1><i class="fa fa-plug"></i> Stark 组件总览</h1>
         <div class="meta">
             CRUD 组件 · 已注册 {{ groups|length }} 个 App ·
-            共 {% for g in groups %}{% for e in g.1 %}{% if forloop.first %}{% endif %}{% endfor %}{% endfor %}个模型
+            共 {{ model_count }} 个模型
         </div>
     </div>
 
