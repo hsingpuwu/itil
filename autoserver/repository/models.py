@@ -53,7 +53,7 @@ class Server(models.Model):
     hostname = models.CharField('主机唯一ID', max_length=128, unique=True)
     # domainname = models.CharField('主机名', max_length=128)
     os_platform = models.CharField('系统', max_length=16, null=True, blank=True)
-    os_version = models.CharField('系统版本', max_length=16, null=True, blank=True)
+    os_version = models.CharField('系统版本', max_length=64, null=True, blank=True)
 
     sn = models.CharField('SN号', max_length=64, db_index=True)
     manufacturer = models.CharField(verbose_name='制造商', max_length=64, null=True, blank=True)

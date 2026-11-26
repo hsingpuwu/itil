@@ -78,7 +78,10 @@ def process_disk(info, server):
         update_dict = {}  # 更新字段的值 避免更新某个硬盘的所有字段
         for name, value in disk.items():  #取新的值
             old_value = getattr(disk_obj, name)  # 通过反射获取老的值
-            if value != str(old_value):
+            # 先按字段类型转换再比较。以前拿新值和 str(老值) 比：0 和 '0'、'100' 和 '100.0' 都算“变了”，
+            # 没有任何变化的上报也会多出一条假的变更记录
+            value = models.Disk._meta.get_field(name).to_python(value)
+            if value != old_value:
                 update_dict[name] = value
                 verbose_name = models.Disk._meta.get_field(name).verbose_name
                 tpl_list.append("{}由{}变更为{}".format(verbose_name, old_value, value))

@@ -5,6 +5,7 @@ import re
 import traceback
 from lib.response import BaseResponse
 from lib.logger import logger
+from lib import convert
 
 
 class Disk(BasePlugin):
@@ -21,7 +22,8 @@ class Disk(BasePlugin):
 
             else:
                 # ret = handler.cmd('sudo MegaCli  -PDList -aALL', hostname)
-                ret = handler.cmd("lsblk | grep '^s' | grep 'disk'", hostname).decode('utf-8')
+                # -b：容量按字节输出。默认输出带单位（60G / 1.8T / 512M），以前只去掉 G，遇到 T、M 服务端存不进去
+                ret = handler.cmd("lsblk -b | grep '^s' | grep 'disk'", hostname).decode('utf-8')
 
                 response.data = self.parse_disk(ret)
 
@@ -45,9 +47,10 @@ class Disk(BasePlugin):
         #print(disk_list)
         for disk in disk_list:
             if disk:
-                info_lst = [i for i in disk.split(' ') if i]  # ['sda', '8:0', '0', '60G', '0', 'disk']
-                dic[count] = {'slot': count, 'pd_type': info_lst[0], 'capacity': info_lst[3].strip('G'),
+                info_lst = [i for i in disk.split(' ') if i]  # ['sda', '8:0', '0', '64424509440', '0', 'disk']
+                dic[count] = {'slot': count, 'pd_type': info_lst[0], 'capacity': convert.convert_byte_to_gb(info_lst[3]),
                               'model': info_lst[-1]}
+                count += 1  # 以前没有加一，每块盘都写进 0 号位，最后只剩一块
         return dic
 
             # dic[i]={'slot': i, 'pd_type': dic[i][0], 'capacity': '279.396', 'model': 'SEAGATE ST300MM0006     LS08S0K2B5NV'}

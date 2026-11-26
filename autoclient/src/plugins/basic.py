@@ -19,6 +19,8 @@ class Basic(BasePlugin):
         """
         output = handler.cmd('cat /etc/issue', hostname).decode('utf-8')
         result = output.strip().split('\n')[0]
+        # Ubuntu/Debian 的 /etc/issue 第一行带着登录提示用的转义符："Ubuntu 26.04.1 LTS \n \l"，去掉
+        result = result.split('\\')[0].strip()
         return result
 
     def os_hostname(self, handler, hostname):

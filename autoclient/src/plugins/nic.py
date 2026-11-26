@@ -211,6 +211,9 @@ class NIC(BasePlugin):
     def standard(self, interfaces_info):
 
         for key, value in interfaces_info.items():
+            # 同网段的第二个地址（ip addr 里标了 secondary）被单独放在 'secondary' 里，
+            # 服务端的网卡表没有这个字段，带上去整次上报都会 500
+            value.pop('secondary', None)
             ipaddrs = set()
             netmask = set()
             if not 'inet' in value:
