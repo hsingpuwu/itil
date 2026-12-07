@@ -44,7 +44,7 @@ python3 -m venv .venv
 .venv/bin/python bin/client.py
 ```
 
-### 以后升级到 Django 6.2
+### 以后升级到 Django 6.2 LTS
 
 1. 把 autoserver/requirements.txt 里的 `Django>=6.1,<6.2` 改成 `Django>=6.2,<6.3`，重新执行 `.venv/bin/pip install -r requirements.txt`
 2. 把弃用告警当成错误跑一遍，没有报错就说明没用到将被移除的写法：
